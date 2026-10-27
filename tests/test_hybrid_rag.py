@@ -1,0 +1,118 @@
+"""Unit and integration test suite for arXiv cs.IR Hybrid RAG Pipeline."""
+
+from __future__ import annotations
+
+import unittest
+
+from arxiv_rag.bm25 import BM25Retriever, tokenize
+from arxiv_rag.dataset import load_benchmarks, load_corpus
+from arxiv_rag.dense import DenseRetriever
+from arxiv_rag.eval import RetrievalEvaluator
+from arxiv_rag.llm import FakeLLMClient
+from arxiv_rag.models import Document, SearchResult
+from arxiv_rag.pipeline import HybridRAGPipeline
+from arxiv_rag.reranker import CrossEncoderReranker
+from arxiv_rag.rrf import reciprocal_rank_fusion
+
+
+class TestBM25Retriever(unittest.TestCase):
+    def setUp(self):
+        self.corpus = load_corpus()
+        self.retriever = BM25Retriever(self.corpus)
+
+    def test_tokenization_and_stopword_removal(self):
+        tokens = tokenize("The BM25 retrieval model is an effective baseline!")
+        self.assertIn("bm25", tokens)
+        self.assertIn("retrieval", tokens)
+        self.assertNotIn("the", tokens)
+        self.assertNotIn("is", tokens)
+
+    def test_bm25_retrieves_exact_matches(self):
+        results = self.retriever.retrieve("ColBERT late interaction", top_k=3)
+        self.assertTrue(len(results) > 0)
+        top_doc_id = results[0].doc_id
+        self.assertEqual(top_doc_id, "arXiv:2010.08191")
+
+
+class TestDenseRetriever(unittest.TestCase):
+    def setUp(self):
+        self.corpus = load_corpus()
+        self.retriever = DenseRetriever(self.corpus)
+
+    def test_dense_retrieval_returns_scored_candidates(self):
+        results = self.retriever.retrieve("dual encoder dense passage questions", top_k=3)
+        self.assertEqual(len(results), 3)
+        self.assertGreater(results[0].score, 0.0)
+        self.assertEqual(results[0].doc_id, "arXiv:2004.04906")
+
+
+class TestReciprocalRankFusion(unittest.TestCase):
+    def test_rrf_scoring_order(self):
+        list_a = [
+            SearchResult(doc_id="doc_1", score=10.0, rank=1),
+            SearchResult(doc_id="doc_2", score=8.0, rank=2),
+        ]
+        list_b = [
+            SearchResult(doc_id="doc_2", score=5.0, rank=1),
+            SearchResult(doc_id="doc_1", score=3.0, rank=2),
+        ]
+        fused = reciprocal_rank_fusion([list_a, list_b], k=60, top_k=2)
+        self.assertEqual(len(fused), 2)
+        # S(doc_1) = 1/61 + 1/62 = 0.01639 + 0.01612 = 0.03252
+        # S(doc_2) = 1/62 + 1/61 = 0.03252 (equal)
+        self.assertAlmostEqual(fused[0].score, 1 / 61 + 1 / 62, places=4)
+
+
+class TestCrossEncoderReranker(unittest.TestCase):
+    def setUp(self):
+        self.reranker = CrossEncoderReranker()
+        self.doc_a = Document("doc_a", "BM25 Baselines in Search", "Overview of lexical ranking.")
+        self.doc_b = Document("doc_b", "Neural Search Networks", "Deep learning approaches.")
+
+    def test_reranker_promotes_title_and_exact_matches(self):
+        candidates = [
+            SearchResult("doc_b", score=0.03, document=self.doc_b),
+            SearchResult("doc_a", score=0.03, document=self.doc_a),
+        ]
+        reranked = self.reranker.rerank("BM25 Baselines", candidates, top_k=2)
+        self.assertEqual(reranked[0].doc_id, "doc_a")
+        self.assertEqual(reranked[0].rank, 1)
+
+
+class TestEvaluationHarness(unittest.TestCase):
+    def setUp(self):
+        self.corpus = load_corpus()
+        self.benchmarks = load_benchmarks()
+        self.pipeline = HybridRAGPipeline(self.corpus)
+        self.evaluator = RetrievalEvaluator(self.benchmarks)
+
+    def test_evaluator_metrics(self):
+        metrics = self.evaluator.evaluate(self.pipeline, top_k=5)
+        self.assertEqual(metrics.queries_evaluated, len(self.benchmarks))
+        # High-precision retrieval check across benchmark suite
+        self.assertGreaterEqual(metrics.recall_at_1, 0.70)
+        self.assertGreaterEqual(metrics.recall_at_3, 0.85)
+        self.assertGreaterEqual(metrics.recall_at_5, 1.0)
+        self.assertGreaterEqual(metrics.mrr, 0.80)
+
+
+class TestCitationGroundedQA(unittest.TestCase):
+    def setUp(self):
+        self.corpus = load_corpus()
+        self.pipeline = HybridRAGPipeline(self.corpus, llm_client=FakeLLMClient())
+
+    def test_citation_grounded_answer(self):
+        answer = self.pipeline.answer("How does Reciprocal Rank Fusion work?")
+        self.assertTrue(answer.grounded)
+        self.assertIn("arXiv:2201.10005", answer.citations)
+        self.assertIn("[arXiv:2201.10005]", answer.answer)
+
+    def test_unsupported_query_returns_safe_message(self):
+        empty_pipeline = HybridRAGPipeline([])
+        answer = empty_pipeline.answer("What is the speed of light?")
+        self.assertFalse(answer.grounded)
+        self.assertEqual(len(answer.citations), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
