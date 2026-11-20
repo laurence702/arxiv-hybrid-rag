@@ -1,8 +1,41 @@
+# Environments and secrets
 .venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-.DS_Store
+venv/
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+
+# Python build and tool output
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+
+# Private agent, memory and publishing material (never tracked)
+*CENTRAL_MEMORY*.md
+*HANDOFF*.md
+HANDOVER.md
+AGENTS.local.md
+CLAUDE.local.md
+*.session.json
+docs/assets/*prompt*
+docs/social/
+scratch/
+graphify-out/
+
+# Run evidence and local reports
+verify-report/
+benchmark-runs/

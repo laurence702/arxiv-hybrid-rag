@@ -1,0 +1,144 @@
+[
+  {
+    "query": "learning to rank passages by feeding the query and passage together into a pretrained transformer fine-tuned as a binary classifier",
+    "relevant_doc_ids": [
+      "arXiv:1901.04085"
+    ]
+  },
+  {
+    "query": "pointwise and pairwise BERT rankers chained in a pipeline",
+    "relevant_doc_ids": [
+      "arXiv:1910.14424"
+    ]
+  },
+  {
+    "query": "predicting questions a passage could answer and appending them to the passage before indexing",
+    "relevant_doc_ids": [
+      "arXiv:1904.08375"
+    ]
+  },
+  {
+    "query": "generating the words true or false with an encoder-decoder model to score relevance",
+    "relevant_doc_ids": [
+      "arXiv:2003.06713"
+    ]
+  },
+  {
+    "query": "per-token embeddings compared with a max-similarity operator to keep ranking fast",
+    "relevant_doc_ids": [
+      "arXiv:2004.12832",
+      "arXiv:2112.01488"
+    ]
+  },
+  {
+    "query": "compressing multi-vector token representations with residual compression",
+    "relevant_doc_ids": [
+      "arXiv:2112.01488"
+    ]
+  },
+  {
+    "query": "benchmark of many heterogeneous datasets for testing out-of-distribution retrieval",
+    "relevant_doc_ids": [
+      "arXiv:2104.08663"
+    ]
+  },
+  {
+    "query": "reference-free metrics for judging answer faithfulness and context relevance of a RAG system",
+    "relevant_doc_ids": [
+      "arXiv:2309.15217"
+    ]
+  },
+  {
+    "query": "combining a lexical exact-match model with a neural embedding model trained on its residual errors",
+    "relevant_doc_ids": [
+      "arXiv:2004.13969"
+    ]
+  },
+  {
+    "query": "sparse learned term weights with expansion for inverted index retrieval",
+    "relevant_doc_ids": [
+      "arXiv:2109.10086"
+    ]
+  },
+  {
+    "query": "why single-vector dot-product encoders have limited capacity compared with bag-of-words",
+    "relevant_doc_ids": [
+      "arXiv:2005.00181"
+    ]
+  },
+  {
+    "query": "reproducing the dual-encoder open-domain QA retriever and mixing it with BM25",
+    "relevant_doc_ids": [
+      "arXiv:2104.05740"
+    ]
+  },
+  {
+    "query": "using hard negatives mined from the model's own index during training",
+    "relevant_doc_ids": [
+      "arXiv:2007.00808"
+    ]
+  },
+  {
+    "query": "removing false negatives with cross-encoder denoising during dual-encoder training",
+    "relevant_doc_ids": [
+      "arXiv:2010.08191"
+    ]
+  },
+  {
+    "query": "retriever learned without labelled data using contrastive pairs from cropped text spans",
+    "relevant_doc_ids": [
+      "arXiv:2112.09118"
+    ]
+  },
+  {
+    "query": "pretraining a language model with a latent knowledge retriever trained through maximum inner product search",
+    "relevant_doc_ids": [
+      "arXiv:2002.08909"
+    ]
+  },
+  {
+    "query": "combining a parametric seq2seq generator with a non-parametric Wikipedia index",
+    "relevant_doc_ids": [
+      "arXiv:2005.11401"
+    ]
+  },
+  {
+    "query": "replace TF-IDF and BM25 for open-domain QA using only learned embeddings from question-passage pairs",
+    "relevant_doc_ids": [
+      "arXiv:2004.04906"
+    ]
+  },
+  {
+    "query": "does neural retrieval transfer to new domains without in-domain training data",
+    "relevant_doc_ids": [
+      "arXiv:2112.09118",
+      "arXiv:2104.08663"
+    ]
+  },
+  {
+    "query": "reranking the top candidates of a first-stage retriever with BERT to improve MS MARCO results",
+    "relevant_doc_ids": [
+      "arXiv:1901.04085",
+      "arXiv:1910.14424"
+    ]
+  },
+  {
+    "query": "retrieval-augmented language models that fetch documents during pretraining and fine-tuning",
+    "relevant_doc_ids": [
+      "arXiv:2002.08909",
+      "arXiv:2005.11401"
+    ]
+  },
+  {
+    "query": "late interaction to cut ranking cost by orders of magnitude versus full cross-attention",
+    "relevant_doc_ids": [
+      "arXiv:2004.12832"
+    ]
+  },
+  {
+    "query": "dense retrieval effectiveness is limited by training negatives and often needs sparse retrieval",
+    "relevant_doc_ids": [
+      "arXiv:2007.00808"
+    ]
+  }
+]
