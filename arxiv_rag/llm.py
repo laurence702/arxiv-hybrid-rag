@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Protocol
 
-from arxiv_rag.models import Document, GroundedAnswer, SearchResult
+from arxiv_rag.models import GroundedAnswer, SearchResult
 
 
 class LLMClient(Protocol):

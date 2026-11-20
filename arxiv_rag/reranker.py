@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import Sequence
+from collections.abc import Sequence
 
 from arxiv_rag.bm25 import tokenize
 from arxiv_rag.models import SearchResult

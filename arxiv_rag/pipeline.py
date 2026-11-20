@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from arxiv_rag.bm25 import BM25Retriever
 from arxiv_rag.dense import DenseRetriever

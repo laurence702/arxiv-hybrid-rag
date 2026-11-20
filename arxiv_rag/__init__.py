@@ -2,4 +2,4 @@
 
 from arxiv_rag.models import Document, EvaluationMetrics, GroundedAnswer, SearchResult
 
-__all__ = ["Document", "SearchResult", "EvaluationMetrics", "GroundedAnswer"]
+__all__ = ["Document", "EvaluationMetrics", "GroundedAnswer", "SearchResult"]

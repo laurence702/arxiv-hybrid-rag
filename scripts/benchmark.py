@@ -59,7 +59,7 @@ def main() -> None:
         m = ev.evaluate(r, top_k=5)
         print(f"{name:<18} {m.recall_at_1:6.3f} {m.recall_at_3:6.3f} {m.recall_at_5:6.3f} {m.mrr:6.3f}")
 
-    print("\n[scale] synthetic corpora, 7 queries x 5 repeats, hybrid pipeline")
+    print(f"\n[scale] synthetic corpora, {len(queries)} queries x 5 repeats, hybrid pipeline")
     print("docs     build_s   p50_ms   p95_ms")
     for n in args.sizes:
         docs = synthetic_corpus(base, n)
