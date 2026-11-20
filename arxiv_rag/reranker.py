@@ -51,7 +51,9 @@ class CrossEncoderReranker:
 
         return score
 
-    def rerank(self, query: str, candidates: Sequence[SearchResult], top_k: int = 5) -> list[SearchResult]:
+    def rerank(
+        self, query: str, candidates: Sequence[SearchResult], top_k: int = 5
+    ) -> list[SearchResult]:
         scored: list[tuple[SearchResult, float]] = []
         for cand in candidates:
             s = self.score_pair(query, cand)

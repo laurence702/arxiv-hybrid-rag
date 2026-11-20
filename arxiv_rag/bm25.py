@@ -9,6 +9,7 @@ from collections.abc import Sequence
 
 from arxiv_rag.models import Document, SearchResult
 
+# fmt: off
 STOP_WORDS = {
     "a", "about", "above", "after", "again", "against", "all", "am", "an", "and",
     "any", "are", "aren't", "as", "at", "be", "because", "been", "before", "being",
@@ -31,6 +32,7 @@ STOP_WORDS = {
     "won't", "would", "wouldn't", "you", "you'd", "you'll", "you're", "you've",
     "your", "yours", "yourself", "yourselves",
 }
+# fmt: on
 
 TOKEN_RE = re.compile(r"[a-z0-9_]+")
 

@@ -35,7 +35,9 @@ class HybridRAGPipeline:
         dense_results = self.dense.retrieve(query, top_k=candidate_k)
 
         # 2. Hybrid fusion: Reciprocal Rank Fusion
-        fused = reciprocal_rank_fusion([bm25_results, dense_results], k=self.rrf_k, top_k=candidate_k)
+        fused = reciprocal_rank_fusion(
+            [bm25_results, dense_results], k=self.rrf_k, top_k=candidate_k
+        )
 
         # 3. Second-stage re-ranking
         reranked = self.reranker.rerank(query, fused, top_k=top_k)

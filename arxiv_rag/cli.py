@@ -11,7 +11,7 @@ from arxiv_rag.pipeline import HybridRAGPipeline
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="arxiv-rag", description="arXiv cs.IR Hybrid RAG Pipeline")
+    parser = argparse.ArgumentParser(prog="arxiv-rag", description="arXiv hybrid RAG pipeline")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # eval command

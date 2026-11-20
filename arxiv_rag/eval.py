@@ -9,8 +9,7 @@ from arxiv_rag.models import EvaluationMetrics, SearchResult
 
 
 class RetrieverProtocol(Protocol):
-    def retrieve(self, query: str, top_k: int = 5) -> list[SearchResult]:
-        ...
+    def retrieve(self, query: str, top_k: int = 5) -> list[SearchResult]: ...
 
 
 class RetrievalEvaluator:
