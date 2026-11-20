@@ -6,3 +6,9 @@ __pycache__/
 .env
 .env.*
 !.env.example
+*CENTRAL_MEMORY*.md
+*HANDOFF*.md
+docs/assets/*prompt*
+docs/social/
+scratch/
+graphify-out/

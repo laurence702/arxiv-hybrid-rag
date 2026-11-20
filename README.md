@@ -56,14 +56,16 @@ make ask
 
 ## Benchmark Evaluation Results
 
-Evaluated over the curated arXiv `cs.IR` benchmark query suite:
+Run `bench-20261120-092201` (`scripts/benchmark.py`, Python 3.15.2, arm64 macOS). Corpus: 8 curated abstracts, 7 queries.
 
-| Metric | Score | Target |
-|---|---|---|
-| **Recall@1** | 85.7% | $\ge 70\%$ |
-| **Recall@3** | 100.0% | $\ge 85\%$ |
-| **Recall@5** | 100.0% | $100\%$ |
-| **Mean Reciprocal Rank (MRR)** | 0.9286 | $\ge 0.80$ |
+| Variant | Recall@1 | Recall@3 | Recall@5 | MRR |
+|---|---|---|---|---|
+| BM25 | 1.000 | 1.000 | 1.000 | 1.000 |
+| Dense | 1.000 | 1.000 | 1.000 | 1.000 |
+| RRF | 1.000 | 1.000 | 1.000 | 1.000 |
+| RRF + rerank | 1.000 | 1.000 | 1.000 | 1.000 |
+
+All variants saturate on this small set, so it does not show that fusion improves retrieval. Latency on synthetic corpora (p50 per query): 1,000 docs 2.24 ms, 5,000 docs 11.61 ms.
 
 ## Security & Ethics
 
