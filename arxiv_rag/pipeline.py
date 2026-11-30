@@ -13,7 +13,7 @@ from arxiv_rag.rrf import reciprocal_rank_fusion
 
 
 class HybridRAGPipeline:
-    """Combines lexical BM25 and dense semantic retrieval with RRF and reranking."""
+    """Combines BM25 and hashed-vector retrieval with RRF and heuristic reranking."""
 
     def __init__(
         self,
@@ -29,7 +29,7 @@ class HybridRAGPipeline:
         self.rrf_k = rrf_k
 
     def retrieve(self, query: str, top_k: int = 5) -> list[SearchResult]:
-        # 1. First-stage retrieval: lexical (BM25) and dense semantic
+        # 1. First-stage retrieval: BM25 and hashed vectors
         candidate_k = max(top_k * 2, 10)
         bm25_results = self.bm25.retrieve(query, top_k=candidate_k)
         dense_results = self.dense.retrieve(query, top_k=candidate_k)
