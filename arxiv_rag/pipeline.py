@@ -1,4 +1,4 @@
-"""End-to-end Hybrid RAG Pipeline: BM25 + Dense + RRF + Cross-Encoder + Grounded QA."""
+"""Hybrid retrieval pipeline: BM25, hashed vectors, RRF, heuristic rerank, cited answer."""
 
 from __future__ import annotations
 

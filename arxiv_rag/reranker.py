@@ -1,4 +1,4 @@
-"""Semantic cross-encoder reranker for scoring query-document pairs."""
+"""Keyword-heuristic second-stage reranker for fused candidates (ADR 0003)."""
 
 from __future__ import annotations
 
@@ -10,10 +10,11 @@ from arxiv_rag.models import SearchResult
 
 
 class CrossEncoderReranker:
-    """Second-stage reranker that evaluates full query-document interactions.
+    """Heuristic second-stage reranker; not a neural cross-encoder.
 
-    Scores lexical overlap, exact sequence matches, and title prominence
-    to refine candidate ordering after reciprocal rank fusion.
+    Rescores each fused candidate from its RRF score plus title and abstract
+    token overlap and an exact-phrase bonus. The class keeps its historical
+    name as the extension point for a real cross-encoder (ADR 0003).
     """
 
     def __init__(self, title_weight: float = 2.0, exact_phrase_weight: float = 3.0):
