@@ -1,4 +1,4 @@
-"""Dense semantic vector retriever with sublinear embedding projection."""
+"""Hashed word and 3-gram vector retriever (not a learned embedding; ADR 0001)."""
 
 from __future__ import annotations
 
@@ -12,10 +12,11 @@ from arxiv_rag.models import Document, SearchResult
 
 
 class DenseEmbeddingModel:
-    """Deterministic, dense semantic vector generator.
+    """Deterministic hashed-feature vector generator.
 
-    Produces dense embeddings across vocabulary and n-gram subword space,
-    enabling semantic similarity and soft-matching offline without external downloads.
+    Hashes words and character 3-grams into a fixed-size vector, so partial
+    word overlap still scores without a model download. It matches surface
+    forms, not meaning (ADR 0001).
     """
 
     def __init__(self, dim: int = 128):
@@ -50,7 +51,7 @@ class DenseEmbeddingModel:
 
 
 class DenseRetriever:
-    """Semantic vector search over document embeddings using cosine similarity."""
+    """Cosine-similarity search over hashed document vectors."""
 
     def __init__(self, documents: Sequence[Document], dim: int = 128):
         self.documents = list(documents)

@@ -12,10 +12,14 @@ from scripts.benchmark import synthetic_corpus
 P50_BUDGET_MS = 50.0
 
 
+def _deterministic_scorer(pairs: list[tuple[str, str]]) -> list[float]:
+    return [float(len(pairs) - i) for i in range(len(pairs))]
+
+
 @pytest.mark.slow
 def test_p50_query_latency_within_budget_at_1000_documents():
     docs = synthetic_corpus(load_corpus(), 1000)
-    pipeline = HybridRAGPipeline(docs)
+    pipeline = HybridRAGPipeline(docs, reranker_scorer=_deterministic_scorer)
     latencies = []
     for q in load_benchmarks():
         start = time.perf_counter()

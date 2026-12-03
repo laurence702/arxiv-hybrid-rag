@@ -8,20 +8,21 @@
 
 A small, reproducible study of hybrid retrieval over 18 real arXiv abstracts on neural and sparse
 retrieval (`cs.IR` and `cs.CL`). BM25 and a vector retriever each rank the corpus, Reciprocal Rank
-Fusion merges the rankings, a heuristic reranker reorders the top results, and answers quote the
-retrieved abstracts with their arXiv ids. It runs offline with one dependency, numpy.
+Fusion merges the rankings, a semantic cross-encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`)
+reranks the top candidates, and answers quote the retrieved abstracts with their arXiv ids.
 
-It is not a production search service and it is not a neural RAG system. The vector stage is
-hashed text, not a learned embedding, the reranker is a keyword heuristic, and answers are
-extractive: no language model is called.
+It is not a production search service and it does not call an external LLM. The first-stage vector
+retriever is hashed text, not a learned embedding, the second-stage reranker is a pretrained
+cross-encoder via `sentence-transformers`, and answers are extractive: no language model is called.
 
 ## The question it answers
 
 > Does fusing a keyword ranker with a vector ranker retrieve the right paper more often than
-> either alone, and does a second-stage reranker help?
+> either alone, and does a second-stage cross-encoder reranker help?
 
-On 23 labelled queries, fusion improved first-hit accuracy and the heuristic reranker lowered it.
-With a corpus this small, that is a behaviour study, not a result about arXiv at scale.
+On 23 labelled queries, fusion improved first-hit accuracy over either first-stage retriever, and
+the cross-encoder reranker improved it further (Recall@1 0.913, Recall@5 1.000, MRR 0.936). With a
+corpus this small, that is a behaviour study, not a result about arXiv at scale.
 
 ## Architecture
 
@@ -35,7 +36,7 @@ flowchart LR
         V["Hashed vectors, 128-d<br/>cosine, top 10"]
     end
     subgraph L3["3. Fusion and rerank"]
-        R["Reciprocal Rank Fusion<br/>k = 60"] --> H["Heuristic reranker<br/>title, abstract, phrase"]
+        R["Reciprocal Rank Fusion<br/>k = 60"] --> H["Cross-encoder reranker<br/>ms-marco-MiniLM-L-6-v2"]
     end
     subgraph L4["4. Cited answer"]
         A["Extractive answer<br/>with arXiv id citations"]
@@ -51,7 +52,7 @@ Design decisions are recorded in [docs/adr](docs/adr).
 
 ## Benchmarks
 
-Run `bench-20261120-104715` (Python 3.15.2, numpy 2.5.5, arm64 macOS, 8 CPUs). 18 real abstracts,
+Run `bench-20261203-065530` (Python 3.15.2, numpy 2.5.5, arm64 Darwin, 8 CPUs). 18 real abstracts,
 23 hand-written paraphrase queries with one labeller. Full setup and method:
 [docs/benchmarks.md](docs/benchmarks.md).
 
@@ -60,13 +61,13 @@ Run `bench-20261120-104715` (Python 3.15.2, numpy 2.5.5, arm64 macOS, 8 CPUs). 1
 | BM25 | 0.783 | 0.913 | 1.000 | 0.862 |
 | Dense (hashed n-gram) | 0.522 | 0.870 | 0.913 | 0.685 |
 | RRF (BM25 + dense) | 0.826 | 0.957 | 0.957 | 0.884 |
-| RRF + heuristic rerank | 0.739 | 0.957 | 0.957 | 0.833 |
+| RRF + cross-encoder | 0.913 | 0.957 | 1.000 | 0.936 |
 
-RRF has the best Recall@1 and MRR; the heuristic reranker lowers both. BM25 alone has the best
-Recall@5. One query is 4.3 points of recall, so small gaps are not significant.
+RRF + cross-encoder has the best Recall@1 (0.913), Recall@5 (1.000), and MRR (0.936). One query is
+4.3 points of recall, so small gaps are not significant.
 
 Latency on synthetic corpora built from the real vocabulary (full hybrid pipeline, p50 per query):
-1,000 documents 2.95 ms, 5,000 documents 14.10 ms. Memory was not measured. Analysis:
+1,000 documents 69.59 ms, 5,000 documents 71.48 ms. Memory was not measured. Analysis:
 [docs/benchmark-analysis.md](docs/benchmark-analysis.md).
 
 ## Run locally
@@ -84,8 +85,8 @@ make verify
 
 ```bash
 make lint        # ruff check and format check
-make test-fast   # 14 unit tests, under a second
-make test        # 15 tests including the scale check
+make test-fast   # 18 unit tests, under a second (offline fake scorer)
+make test        # 19 tests including the scale check
 make verify      # lint, all tests, retrieval gate, README matches the benchmark run
 ```
 
@@ -97,7 +98,8 @@ if the full pipeline drops below Recall@1 0.70, Recall@3 0.90, Recall@5 0.90 or 
 1. `scripts/fetch_corpus.py` downloads the abstracts and aborts on an id and title mismatch.
 2. BM25 and the vector retriever each return 10 candidates.
 3. RRF merges them by rank only, so no score calibration is needed.
-4. The heuristic reranker rescores the fused candidates and returns the top results.
+4. The cross-encoder reranker (`cross-encoder/ms-marco-MiniLM-L-6-v2`) rescores the fused
+   `(query, document)` pairs and returns the top results.
 5. The answer quotes the top abstracts and lists their ids as citations. With nothing retrieved,
    it says so and cites nothing.
 
@@ -113,8 +115,9 @@ if the full pipeline drops below Recall@1 0.70, Recall@3 0.90, Recall@5 0.90 or 
 ## Known limitations
 
 - 18 documents and 23 queries, one labeller. Results describe this set only.
-- The vector stage is hashed words and 3-grams, not a learned embedding (ADR 0001).
-- The reranker is a keyword heuristic, and on this set it hurts (ADR 0003).
+- The first-stage vector stage is hashed words and 3-grams, not a learned embedding (ADR 0001).
+- The cross-encoder reranker runs on CPU (~70–90 ms p50 per query over 10 candidate pairs) and
+  downloads `cross-encoder/ms-marco-MiniLM-L-6-v2` on first real use (ADR 0006).
 - Answers are extractive. There is no live language-model client; the provider template is in
   `arxiv_rag/templates/` (ADR 0005).
 - Abstracts only, no PDF ingestion.
@@ -123,7 +126,6 @@ if the full pipeline drops below Recall@1 0.70, Recall@3 0.90, Recall@5 0.90 or 
 ## Roadmap
 
 - Replace the hashed vectors with a learned encoder behind the same interface.
-- Replace the heuristic reranker with a cross-encoder and rerun the ablation.
 - Grow the corpus and add a second labeller to check agreement.
 
 ## Repository layout

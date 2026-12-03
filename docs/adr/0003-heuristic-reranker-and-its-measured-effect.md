@@ -1,6 +1,6 @@
 # 0003. Heuristic second-stage reranker, kept despite a measured loss
 
-Status: accepted (2026-11-20)
+Status: Superseded by ADR 0006 (2026-12-02). Originally accepted (2026-11-20).
 
 ## Context
 
