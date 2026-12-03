@@ -1,4 +1,4 @@
-"""Hybrid retrieval pipeline: BM25, hashed vectors, RRF, heuristic rerank, cited answer."""
+"""Hybrid retrieval pipeline: BM25, hashed vectors, RRF, cross-encoder rerank, cited answer."""
 
 from __future__ import annotations
 
@@ -8,23 +8,37 @@ from arxiv_rag.bm25 import BM25Retriever
 from arxiv_rag.dense import DenseRetriever
 from arxiv_rag.llm import FakeLLMClient, LLMClient
 from arxiv_rag.models import Document, GroundedAnswer, SearchResult
-from arxiv_rag.reranker import CrossEncoderReranker
+from arxiv_rag.reranker import (
+    CohereReranker,
+    CrossEncoderReranker,
+    PairScorer,
+    get_cohere_api_key,
+)
 from arxiv_rag.rrf import reciprocal_rank_fusion
 
 
 class HybridRAGPipeline:
-    """Combines BM25 and hashed-vector retrieval with RRF and heuristic reranking."""
+    """Combines BM25 and hashed-vector retrieval with RRF and cross-encoder reranking."""
 
     def __init__(
         self,
         documents: Sequence[Document],
         llm_client: LLMClient | None = None,
         rrf_k: int = 60,
+        reranker: CrossEncoderReranker | CohereReranker | None = None,
+        reranker_scorer: PairScorer | None = None,
     ):
         self.documents = list(documents)
         self.bm25 = BM25Retriever(self.documents)
         self.dense = DenseRetriever(self.documents)
-        self.reranker = CrossEncoderReranker()
+        if reranker is not None:
+            self.reranker: CrossEncoderReranker | CohereReranker = reranker
+        elif reranker_scorer is not None:
+            self.reranker = CrossEncoderReranker(scorer=reranker_scorer)
+        elif cohere_key := get_cohere_api_key():
+            self.reranker = CohereReranker(api_key=cohere_key)
+        else:
+            self.reranker = CrossEncoderReranker()
         self.llm = llm_client or FakeLLMClient()
         self.rrf_k = rrf_k
 

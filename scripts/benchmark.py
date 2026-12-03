@@ -65,7 +65,7 @@ def ablation(base: list[Document], queries: list[dict]) -> list[tuple[str, objec
         ("BM25", pipe.bm25),
         ("Dense (hashed n-gram)", pipe.dense),
         ("RRF (BM25 + dense)", RRFOnly(pipe)),
-        ("RRF + heuristic rerank", pipe),
+        ("RRF + cross-encoder", pipe),
     ]
     return [(name, evaluator.evaluate(r, top_k=5)) for name, r in variants]
 

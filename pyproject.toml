@@ -5,12 +5,12 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "arxiv-hybrid-rag"
 version = "0.2.0"
-description = "Hybrid retrieval (BM25, hashed vectors, RRF, heuristic rerank) over real arXiv abstracts with citation-grounded answers"
+description = "Hybrid retrieval (BM25, hashed vectors, RRF, cross-encoder rerank) over real arXiv abstracts with citation-grounded answers"
 authors = [{ name = "Laurence Igbokwe" }]
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["numpy==2.5.5"]
+dependencies = ["numpy==2.5.5", "sentence-transformers==6.3.0"]
 
 [tool.setuptools]
 packages = ["arxiv_rag"]
